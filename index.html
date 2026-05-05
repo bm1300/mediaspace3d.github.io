@@ -2,8 +2,7 @@
 <html lang="zh-CN">
 
 <head>
-    <script src="./omggif.min.js">
-    </script>
+    <script src="./omggif.min.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>本地媒体相册 · 3D虚拟展示空间</title>
@@ -55,7 +54,7 @@
             -moz-osx-font-smoothing: grayscale;
         }
 
-        /* ========== 启动画面 ========== */
+        /* 以下为所有原始CSS样式，为保持完整性全部保留 */
         #splash-screen {
             position: fixed;
             top: 0;
@@ -340,7 +339,6 @@
             transition: all var(--transition-smooth);
         }
 
-        /* ========== 主UI面板 ========== */
         #ui {
             position: absolute;
             top: 20px;
@@ -376,18 +374,16 @@
             box-shadow: 0 0 10px var(--accent-glow);
         }
 
-        /* 替换原有的 .button-group 样式 */
         #ui .button-group {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 7px;
         }
 
-        /* 重置按钮自身的 flex 伸缩行为，确保等宽生效 */
         #ui .button-group button {
             flex: none;
             min-width: 0;
-            white-space: nowrap;    /* 防止文字折行破坏等宽效果 */
+            white-space: nowrap;
         }
 
         button {
@@ -442,7 +438,6 @@
             box-shadow: 0 6px 20px rgba(255, 106, 138, 0.3);
         }
 
-        /* ========== 性能统计面板 ========== */
         #performance-stats {
             position: absolute;
             top: 20px;
@@ -490,7 +485,6 @@
             color: var(--danger);
         }
 
-        /* ========== 操作指南面板 ========== */
         #instructions {
             position: absolute;
             bottom: 20px;
@@ -528,7 +522,6 @@
             margin: 0 4px;
         }
 
-        /* ========== 视频控制面板 ========== */
         #video-controls {
             position: absolute;
             bottom: 20px;
@@ -620,7 +613,6 @@
             border-color: rgba(255, 255, 255, 0.45);
         }
 
-        /* ========== 加载覆盖层 ========== */
         #loading-overlay {
             position: absolute;
             top: 0;
@@ -684,14 +676,12 @@
             display: none;
         }
 
-        /* ========== 隐藏的按钮 ========== */
         #toggle-ground,
         #toggle-stars,
         #performance-toggle {
             display: none !important;
         }
 
-        /* ========== 响应式 ========== */
         @media (max-width: 768px) {
             #ui,
             #instructions,
@@ -853,10 +843,8 @@
 
     <input type="file" id="file-input" multiple webkitdirectory>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js">
-    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
     <script>
         class VirtualMediaSpace {
             constructor() {
@@ -1044,7 +1032,6 @@
                 const startY = Math.abs(radius * Math.sin(phi) * Math.sin(theta)) + 20;
                 const startZ = radius * Math.cos(phi);
                 const start = new THREE.Vector3(startX, startY, startZ);
-
                 const radial = start.clone().normalize();
                 const up = new THREE.Vector3(0, 1, 0);
                 const tangent = new THREE.Vector3().crossVectors(radial, up).normalize();
@@ -1054,13 +1041,10 @@
                     .multiplyScalar(0.7 + Math.random() * 0.6)
                     .add(tilt.clone().multiplyScalar((Math.random() - 0.5) * 0.3))
                     .normalize();
-
                 const speed = 2 + Math.random() * 1.8;
                 const lifeDuration = 10000 + Math.random() * 8000;
-
                 const group = new THREE.Group();
                 group.position.copy(start);
-
                 const coreSize = 1.2 + Math.random() * 1.0;
                 const headGeom = new THREE.BufferGeometry();
                 headGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0]), 3));
@@ -1075,7 +1059,6 @@
                 });
                 const head = new THREE.Points(headGeom, headMat);
                 group.add(head);
-
                 const glowLayers = [];
                 const glowConfigs = [
                     { size: coreSize * 2.2, color: 0xffffaa, opacity: 0.55 },
@@ -1102,7 +1085,6 @@
                     group.add(glow);
                     glowLayers.push(glow);
                 });
-
                 this.scene.add(group);
                 this.shootingStars.push({
                     group,
@@ -1125,28 +1107,23 @@
 
             updateShootingStars() {
                 const now = performance.now();
-
                 if (this.shootingStars.length < 2 && now - this.lastShootingStarSpawn > this.shootingStarSpawnInterval) {
                     this.lastShootingStarSpawn = now;
                     this.shootingStarSpawnInterval = 6000 + Math.random() * 10000;
                     this.spawnShootingStar();
                 }
-
                 for (let i = this.shootingStars.length - 1; i >= 0; i--) {
                     const ss = this.shootingStars[i];
                     const elapsed = now - ss.startTime;
-
                     const fadeInTime = 1500;
                     const fadeOutTime = 2000;
                     let fadeAlpha = 1.0;
-
                     if (elapsed < fadeInTime) {
                         fadeAlpha = this.easeInOutQuad(elapsed / fadeInTime);
                     } else if (elapsed > ss.lifeDuration - fadeOutTime) {
                         const remaining = ss.lifeDuration - elapsed;
                         fadeAlpha = this.easeInOutQuad(remaining / fadeOutTime);
                     }
-
                     if (elapsed > ss.lifeDuration) {
                         this.scene.remove(ss.group);
                         ss.headMat.dispose();
@@ -1158,25 +1135,20 @@
                         this.shootingStars.splice(i, 1);
                         continue;
                     }
-
                     const moveAmount = ss.speed * 0.08;
                     ss.group.position.add(ss.direction.clone().multiplyScalar(moveAmount));
-
                     const twinkle = 0.85 + 0.15 * Math.sin(elapsed * 0.001 * ss.twinkleSpeed + ss.twinkleOffset);
                     ss.headMat.opacity = twinkle * fadeAlpha;
                     ss.headMat.size *= 0.9995;
-
                     if (ss.glowLayers && ss.glowLayers.length > 0) {
                         const flameIntensity = 0.6 + 0.4 * Math.sin(elapsed * 0.003 + ss.flameOffset);
                         const flickerSpeed = 12 + Math.random() * 8;
                         const flicker = 0.85 + 0.15 * Math.sin(elapsed * 0.001 * flickerSpeed);
-                        
                         ss.glowLayers.forEach((glow, idx) => {
                             const mat = glow.material;
                             const baseOpacity = glow.userData.baseOpacity;
                             const baseSize = glow.userData.baseSize;
                             const layerFactor = 1 - idx * 0.15;
-                            
                             mat.opacity = baseOpacity * flameIntensity * flicker * layerFactor * fadeAlpha;
                             mat.size = baseSize * (0.95 + 0.1 * Math.sin(elapsed * 0.002 * (2 + idx) + ss.flameOffset));
                         });
@@ -1373,54 +1345,25 @@
             onKeyDown(event) {
                 this.updateLastMoveTime();
                 switch (event.code) {
-                    case 'KeyW':
-                        this.moveState.forward = true;
-                        break;
-                    case 'KeyS':
-                        this.moveState.backward = true;
-                        break;
-                    case 'KeyA':
-                        this.moveState.left = true;
-                        break;
-                    case 'KeyD':
-                        this.moveState.right = true;
-                        break;
-                    case 'ShiftLeft':
-                        this.moveState.run = true;
-                        break;
-                    case 'Tab':
-                        event.preventDefault();
-                        this.toggleImmersiveMode();
-                        break;
-                    case 'Escape':
-                        if (document.pointerLockElement) document.exitPointerLock();
-                        break;
-                    case 'ArrowLeft':
-                        this.seekVideo(-5);
-                        break;
-                    case 'ArrowRight':
-                        this.seekVideo(5);
-                        break;
+                    case 'KeyW': this.moveState.forward = true; break;
+                    case 'KeyS': this.moveState.backward = true; break;
+                    case 'KeyA': this.moveState.left = true; break;
+                    case 'KeyD': this.moveState.right = true; break;
+                    case 'ShiftLeft': this.moveState.run = true; break;
+                    case 'Tab': event.preventDefault(); this.toggleImmersiveMode(); break;
+                    case 'Escape': if (document.pointerLockElement) document.exitPointerLock(); break;
+                    case 'ArrowLeft': this.seekVideo(-5); break;
+                    case 'ArrowRight': this.seekVideo(5); break;
                 }
             }
 
             onKeyUp(event) {
                 switch (event.code) {
-                    case 'KeyW':
-                        this.moveState.forward = false;
-                        break;
-                    case 'KeyS':
-                        this.moveState.backward = false;
-                        break;
-                    case 'KeyA':
-                        this.moveState.left = false;
-                        break;
-                    case 'KeyD':
-                        this.moveState.right = false;
-                        break;
-                    case 'ShiftLeft':
-                        this.moveState.run = false;
-                        break;
+                    case 'KeyW': this.moveState.forward = false; break;
+                    case 'KeyS': this.moveState.backward = false; break;
+                    case 'KeyA': this.moveState.left = false; break;
+                    case 'KeyD': this.moveState.right = false; break;
+                    case 'ShiftLeft': this.moveState.run = false; break;
                 }
             }
 
@@ -1444,9 +1387,7 @@
                 if (this.moveState.backward) targetVelocity.add(dir.clone().negate());
                 if (this.moveState.right) targetVelocity.add(side.clone().negate());
                 if (this.moveState.left) targetVelocity.add(side);
-                if (targetVelocity.length() > 0) {
-                    targetVelocity.normalize().multiplyScalar(targetSpeed);
-                }
+                if (targetVelocity.length() > 0) targetVelocity.normalize().multiplyScalar(targetSpeed);
                 if (this.moveState.forward || this.moveState.backward || this.moveState.left || this.moveState.right) {
                     this.velocity.lerp(targetVelocity, this.accel);
                 } else {
@@ -1542,15 +1483,13 @@
                 document.getElementById('progress-slider').addEventListener('click', (e) => {
                     if (this.currentlyPlaying?.element) {
                         const rect = e.target.getBoundingClientRect();
-                        this.currentlyPlaying.element.currentTime = ((e.clientX - rect.left) / rect.width) * this
-                            .currentlyPlaying.element.duration;
+                        this.currentlyPlaying.element.currentTime = ((e.clientX - rect.left) / rect.width) * this.currentlyPlaying.element.duration;
                     }
                 });
                 document.getElementById('volume-slider').addEventListener('click', (e) => {
                     if (this.currentlyPlaying?.element) {
                         const rect = e.target.getBoundingClientRect();
-                        this.currentlyPlaying.element.volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect
-                            .width));
+                        this.currentlyPlaying.element.volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                         this.updateVideoControlsUI();
                     }
                 });
@@ -1568,7 +1507,7 @@
             }
 
             playMedia(media) {
-                if (media.isVideo) {
+                if (media.isVideo && media.element) {
                     media.element.play().then(() => media.isPlaying = true);
                 } else if (media.isGif) {
                     media.isPlaying = true;
@@ -1576,7 +1515,7 @@
             }
 
             pauseMedia(media) {
-                if (media.isVideo) {
+                if (media.isVideo && media.element) {
                     media.element.pause();
                     media.isPlaying = false;
                 } else if (media.isGif) {
@@ -1627,6 +1566,8 @@
                 requestAnimationFrame(process);
             }
 
+            // ---------------- 已修复的核心方法 ----------------
+
             createMediaShell(file) {
                 this.ensureMediaCapacity();
                 const obj = {
@@ -1645,7 +1586,18 @@
                     gridKey: null,
                     isVisible: false,
                     contentLoaded: false,
-                    priority: Math.random()
+                    priority: Math.random(),
+                    _loading: false,        // 加载锁
+                    _loadFailed: false,     // 失败标记
+                    _disposed: false,       // 销毁标记
+                    _videoUrl: null,        // 保存 Object URL
+                    _displayGeometry: null,
+                    _displayMaterial: null,
+                    _glowGeometry: null,
+                    _glowMaterial: null,
+                    _labelGeometry: null,
+                    _labelMaterial: null,
+                    _labelTexture: null
                 };
                 const group = new THREE.Group();
                 const mat = new THREE.MeshBasicMaterial({
@@ -1657,6 +1609,9 @@
                 const displayPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
                 group.add(displayPlane);
                 obj.displayMesh = displayPlane;
+                obj._displayGeometry = displayPlane.geometry;
+                obj._displayMaterial = mat;
+
                 const glowEdgeGeo = new THREE.BoxGeometry(1.02, 1.02, 0.06);
                 const glowEdgeMat = new THREE.MeshPhongMaterial({
                     color: 0xFFFFFF,
@@ -1670,6 +1625,9 @@
                 glowEdge.position.z = -0.04;
                 group.add(glowEdge);
                 obj.glowEdge = glowEdge;
+                obj._glowGeometry = glowEdgeGeo;
+                obj._glowMaterial = glowEdgeMat;
+
                 group.position.set(1000, 0, 1000);
                 group.visible = false;
                 this.scene.add(group);
@@ -1679,21 +1637,37 @@
             }
 
             loadMediaContentOnDemand(obj) {
+                if (obj._disposed) return Promise.reject('对象已销毁');
                 if (obj.contentLoaded) return Promise.resolve(obj);
-                return new Promise(resolve => {
+                if (obj._loadFailed) return Promise.reject('此前加载失败');
+                if (obj._loading) return Promise.reject('正在加载中');
+                obj._loading = true;
+                return new Promise((resolve, reject) => {
+                    const onComplete = (success) => {
+                        obj._loading = false;
+                        if (obj._disposed) {
+                            this.unloadMediaContent(obj);
+                            reject('加载过程中对象被移除');
+                            return;
+                        }
+                        if (success) {
+                            obj.contentLoaded = true;
+                            resolve(obj);
+                        } else {
+                            obj._loadFailed = true;
+                            reject('加载失败');
+                        }
+                    };
                     if (obj.type === 'image') {
-                        if (obj.isGif) this.loadGifTexture(obj, () => { obj.contentLoaded = true;
-                            resolve(obj); });
-                        else this.loadImageTexture(obj, () => { obj.contentLoaded = true;
-                            resolve(obj); });
+                        if (obj.isGif) this.loadGifTexture(obj, () => onComplete(true), () => onComplete(false));
+                        else this.loadImageTexture(obj, () => onComplete(true), () => onComplete(false));
                     } else {
-                        this.loadVideoTexture(obj, () => { obj.contentLoaded = true;
-                            resolve(obj); });
+                        this.loadVideoTexture(obj, () => onComplete(true), () => onComplete(false));
                     }
                 });
             }
 
-            async loadImageTexture(obj, cb) {
+            async loadImageTexture(obj, cb, errCb) {
                 try {
                     const bitmap = await createImageBitmap(obj.file);
                     const canvas = document.createElement('canvas');
@@ -1702,6 +1676,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(bitmap, 0, 0);
                     bitmap.close();
+                    if (obj._disposed) { if (errCb) errCb(); return; }
                     const aspect = canvas.width / canvas.height,
                         height = 3.2;
                     obj.mesh.scale.set(height * aspect, height, 1);
@@ -1714,97 +1689,92 @@
                     mat.opacity = 1;
                     mat.needsUpdate = true;
                     this.addExtensionLabel(obj);
-                } catch (e) { console.error(e); } finally { if (cb) cb(); }
-            }
-
-            loadGifTexture(obj, cb) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const arrayBuffer = e.target.result;
-                    const uint8Array = new Uint8Array(arrayBuffer);
-                    const gifReader = new GifReader(uint8Array);
-                    const frameCount = gifReader.numFrames();
-                    const frameInfo = gifReader.frameInfo(0);
-                    const width = frameInfo.width;
-                    const height = frameInfo.height;
-                    const maxDim = 1024;
-                    let displayWidth = width;
-                    let displayHeight = height;
-                    if (width > maxDim || height > maxDim) {
-                        const ratio = Math.min(maxDim / width, maxDim / height);
-                        displayWidth = Math.round(width * ratio);
-                        displayHeight = Math.round(height * ratio);
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = displayWidth;
-                    canvas.height = displayHeight;
-                    const ctx = canvas.getContext('2d');
-                    const frames = [];
-                    const tempCanvas = document.createElement('canvas');
-                    tempCanvas.width = width;
-                    tempCanvas.height = height;
-                    const tempCtx = tempCanvas.getContext('2d');
-                    const imageData = tempCtx.createImageData(width, height);
-                    for (let i = 0; i < frameCount; i++) {
-                        const info = gifReader.frameInfo(i);
-                        gifReader.decodeAndBlitFrameRGBA(i, imageData.data);
-                        tempCtx.putImageData(imageData, 0, 0);
-                        const frameCanvas = document.createElement('canvas');
-                        frameCanvas.width = displayWidth;
-                        frameCanvas.height = displayHeight;
-                        const frameCtx = frameCanvas.getContext('2d');
-                        frameCtx.drawImage(tempCanvas, 0, 0, displayWidth, displayHeight);
-                        frames.push({ canvas: frameCanvas, delay: info.delay || 10 });
-                    }
-                    const aspect = displayWidth / displayHeight;
-                    const meshHeight = 3.2;
-                    obj.mesh.scale.set(meshHeight * aspect, meshHeight, 1);
-                    obj.gifData = {
-                        canvas: canvas,
-                        ctx: ctx,
-                        frames: frames,
-                        currentFrame: 0,
-                        lastUpdateTime: performance.now(),
-                        frameCount: frameCount
-                    };
-                    ctx.drawImage(frames[0].canvas, 0, 0);
-                    const tex = new THREE.CanvasTexture(canvas);
-                    tex.minFilter = THREE.LinearFilter;
-                    tex.magFilter = THREE.LinearFilter;
-                    tex.needsUpdate = true;
-                    obj.texture = tex;
-                    const mat = obj.displayMesh.material;
-                    mat.map = tex;
-                    mat.color.set(0xffffff);
-                    mat.opacity = 1;
-                    mat.needsUpdate = true;
-                    this.addExtensionLabel(obj);
                     if (cb) cb();
-                };
-                reader.onerror = () => { if (cb) cb(); };
-                reader.readAsArrayBuffer(obj.file);
-            }
-
-            updateGifFrame(obj) {
-                const gif = obj.gifData;
-                if (!gif) return;
-                const now = performance.now();
-                const currentFrame = gif.frames[gif.currentFrame];
-                const frameDuration = Math.max(currentFrame.delay * 10, 20);
-                if (now - gif.lastUpdateTime >= frameDuration) {
-                    gif.currentFrame = (gif.currentFrame + 1) % gif.frameCount;
-                    const nextFrame = gif.frames[gif.currentFrame];
-                    const ctx = gif.ctx;
-                    ctx.clearRect(0, 0, gif.canvas.width, gif.canvas.height);
-                    ctx.drawImage(nextFrame.canvas, 0, 0);
-                    obj.texture.needsUpdate = true;
-                    gif.lastUpdateTime = now;
+                } catch (e) {
+                    console.error('加载图片失败:', e);
+                    if (errCb) errCb();
                 }
             }
 
-            loadVideoTexture(obj, cb) {
+            loadGifTexture(obj, cb, errCb) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const arrayBuffer = e.target.result;
+                        const uint8Array = new Uint8Array(arrayBuffer);
+                        const gifReader = new GifReader(uint8Array); // 可能抛出异常
+                        const frameCount = gifReader.numFrames();
+                        const frameInfo = gifReader.frameInfo(0);
+                        const width = frameInfo.width;
+                        const height = frameInfo.height;
+                        const maxDim = 1024;
+                        let displayWidth = width;
+                        let displayHeight = height;
+                        if (width > maxDim || height > maxDim) {
+                            const ratio = Math.min(maxDim / width, maxDim / height);
+                            displayWidth = Math.round(width * ratio);
+                            displayHeight = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = displayWidth;
+                        canvas.height = displayHeight;
+                        const ctx = canvas.getContext('2d');
+                        const frames = [];
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = width;
+                        tempCanvas.height = height;
+                        const tempCtx = tempCanvas.getContext('2d');
+                        const imageData = tempCtx.createImageData(width, height);
+                        for (let i = 0; i < frameCount; i++) {
+                            const info = gifReader.frameInfo(i);
+                            gifReader.decodeAndBlitFrameRGBA(i, imageData.data);
+                            tempCtx.putImageData(imageData, 0, 0);
+                            const frameCanvas = document.createElement('canvas');
+                            frameCanvas.width = displayWidth;
+                            frameCanvas.height = displayHeight;
+                            const frameCtx = frameCanvas.getContext('2d');
+                            frameCtx.drawImage(tempCanvas, 0, 0, displayWidth, displayHeight);
+                            frames.push({ canvas: frameCanvas, delay: info.delay || 10 });
+                        }
+                        if (obj._disposed) { if (errCb) errCb(); return; }
+                        const aspect = displayWidth / displayHeight;
+                        const meshHeight = 3.2;
+                        obj.mesh.scale.set(meshHeight * aspect, meshHeight, 1);
+                        obj.gifData = {
+                            canvas: canvas,
+                            ctx: ctx,
+                            frames: frames,
+                            currentFrame: 0,
+                            lastUpdateTime: performance.now(),
+                            frameCount: frameCount
+                        };
+                        ctx.drawImage(frames[0].canvas, 0, 0);
+                        const tex = new THREE.CanvasTexture(canvas);
+                        tex.minFilter = THREE.LinearFilter;
+                        tex.magFilter = THREE.LinearFilter;
+                        tex.needsUpdate = true;
+                        obj.texture = tex;
+                        const mat = obj.displayMesh.material;
+                        mat.map = tex;
+                        mat.color.set(0xffffff);
+                        mat.opacity = 1;
+                        mat.needsUpdate = true;
+                        this.addExtensionLabel(obj);
+                        if (cb) cb();
+                    } catch (error) {
+                        console.error('GIF 解析失败:', error);
+                        if (errCb) errCb();
+                    }
+                };
+                reader.onerror = () => { if (errCb) errCb(); };
+                reader.readAsArrayBuffer(obj.file);
+            }
+
+            loadVideoTexture(obj, cb, errCb) {
                 const video = document.createElement('video');
-                video.src = URL.createObjectURL(obj.file);
+                const url = URL.createObjectURL(obj.file);
+                obj._videoUrl = url;
+                video.src = url;
                 video.loop = true;
                 video.muted = false;
                 video.volume = 0.5;
@@ -1812,6 +1782,11 @@
                 video.preload = 'auto';
                 obj.element = video;
                 video.onloadedmetadata = () => {
+                    if (obj._disposed) {
+                        URL.revokeObjectURL(url);
+                        if (errCb) errCb();
+                        return;
+                    }
                     const aspect = video.videoWidth / video.videoHeight,
                         height = 3.2;
                     obj.mesh.scale.set(height * aspect, height, 1);
@@ -1828,29 +1803,65 @@
                     this.addExtensionLabel(obj);
                     if (cb) cb();
                 };
-                video.onerror = () => { if (cb) cb(); };
+                video.onerror = () => {
+                    console.error('视频加载失败');
+                    URL.revokeObjectURL(url);
+                    if (errCb) errCb();
+                };
             }
 
             unloadMediaContent(obj) {
-                if (!obj.contentLoaded) return;
-                if (obj.texture) { obj.texture.dispose();
-                    obj.texture = null; }
+                if (!obj) return;
+                if (obj.texture) {
+                    obj.texture.dispose();
+                    obj.texture = null;
+                }
                 if (obj.element && obj.isVideo) {
                     obj.element.pause();
                     obj.element.removeAttribute('src');
                     obj.element.load();
+                    if (obj._videoUrl) {
+                        URL.revokeObjectURL(obj._videoUrl);
+                        obj._videoUrl = null;
+                    }
                     obj.element = null;
                 }
-                if (obj.isGif) { obj.isPlaying = false;
-                    obj.gifData = null; }
-                const mat = obj.displayMesh.material;
-                mat.map = null;
-                mat.color.set(0x333344);
-                mat.opacity = 0.5;
-                mat.needsUpdate = true;
+                if (obj.isGif && obj.gifData) {
+                    if (obj.gifData.frames) {
+                        obj.gifData.frames.forEach(f => {
+                            if (f.canvas) {
+                                f.canvas.width = 0;
+                                f.canvas.height = 0;
+                            }
+                        });
+                    }
+                    obj.gifData.canvas.width = 0;
+                    obj.gifData.canvas.height = 0;
+                    obj.isPlaying = false;
+                    obj.gifData = null;
+                }
+                if (obj._displayMaterial) { obj._displayMaterial.dispose(); obj._displayMaterial = null; }
+                if (obj._displayGeometry) { obj._displayGeometry.dispose(); obj._displayGeometry = null; }
+                if (obj._glowMaterial) { obj._glowMaterial.dispose(); obj._glowMaterial = null; }
+                if (obj._glowGeometry) { obj._glowGeometry.dispose(); obj._glowGeometry = null; }
+                if (obj.labelMesh) {
+                    if (obj._labelMaterial) obj._labelMaterial.dispose();
+                    if (obj._labelGeometry) obj._labelGeometry.dispose();
+                    if (obj._labelTexture) obj._labelTexture.dispose();
+                    obj.mesh.remove(obj.labelMesh);
+                    obj.labelMesh = null;
+                    obj._labelMaterial = null;
+                    obj._labelGeometry = null;
+                    obj._labelTexture = null;
+                }
+                if (obj.displayMesh && obj.displayMesh.material) {
+                    const mat = obj.displayMesh.material;
+                    mat.map = null;
+                    mat.color.set(0x333344);
+                    mat.opacity = 0.5;
+                    mat.needsUpdate = true;
+                }
                 obj.contentLoaded = false;
-                if (obj.labelMesh) { obj.mesh.remove(obj.labelMesh);
-                    obj.labelMesh = null; }
             }
 
             addExtensionLabel(obj) {
@@ -1894,6 +1905,9 @@
                 label.scale.z = 1 / parentScale.z;
                 obj.mesh.add(label);
                 obj.labelMesh = label;
+                obj._labelMaterial = mat;
+                obj._labelGeometry = labelGeo;
+                obj._labelTexture = tex;
             }
 
             preloadNearbyContent() {
@@ -1901,13 +1915,15 @@
                 if (now - this._lastPreloadTime < 2000) return;
                 this._lastPreloadTime = now;
                 const camPos = this.camera.position;
-                const candidates = this.mediaObjects.filter(o => !o.isVisible && !o.contentLoaded && o.mesh);
+                const candidates = this.mediaObjects.filter(o =>
+                    !o.isVisible && !o.contentLoaded && o.mesh && !o._disposed && !o._loadFailed && !o._loading
+                );
                 candidates.sort((a, b) => camPos.distanceTo(a.mesh.position) - camPos.distanceTo(b.mesh.position));
                 let loaded = 0;
                 for (const obj of candidates) {
                     if (loaded >= 3) break;
                     if (camPos.distanceTo(obj.mesh.position) < this.viewDistance + 15) {
-                        this.loadMediaContentOnDemand(obj);
+                        this.loadMediaContentOnDemand(obj).catch(() => {});
                         loaded++;
                     }
                 }
@@ -1939,11 +1955,13 @@
                 if (now - this.lastSpawnCheck < this.spawnInterval) return;
                 this.lastSpawnCheck = now;
                 if (this.visibleMedia.length >= this.maxVisibleMedia) return;
-                const candidates = this.mediaObjects.filter(o => !o.isVisible && o.mesh);
+                const candidates = this.mediaObjects.filter(o => !o.isVisible && o.mesh && !o._disposed && !o._loadFailed);
                 if (candidates.length === 0) return;
                 const candidate = candidates[Math.floor(Math.random() * candidates.length)];
                 if (!candidate.contentLoaded) {
-                    this.loadMediaContentOnDemand(candidate).then(() => this.placeMediaAtAvailablePosition(candidate));
+                    this.loadMediaContentOnDemand(candidate)
+                        .then(() => { if (!candidate._disposed) this.placeMediaAtAvailablePosition(candidate); })
+                        .catch(() => {});
                 } else {
                     this.placeMediaAtAvailablePosition(candidate);
                 }
@@ -1982,8 +2000,7 @@
             hideMedia(obj, unload = true) {
                 obj.mesh.position.set(1000, 0, 1000);
                 obj.mesh.visible = false;
-                if (obj.gridKey) { this.occupiedGrids.delete(obj.gridKey);
-                    obj.gridKey = null; }
+                if (obj.gridKey) { this.occupiedGrids.delete(obj.gridKey); obj.gridKey = null; }
                 obj.isVisible = false;
                 if (unload) this.unloadMediaContent(obj);
                 if (obj === this.currentlyPlaying) {
@@ -1999,8 +2016,7 @@
                 this.lastIntersectionCheck = now;
                 const raycaster = new THREE.Raycaster();
                 raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
-                const hits = raycaster.intersectObjects(this.visibleMedia.map(o => o.displayMesh).filter(m => m.parent &&
-                    m.parent.visible));
+                const hits = raycaster.intersectObjects(this.visibleMedia.map(o => o.displayMesh).filter(m => m.parent && m.parent.visible));
                 this.renderer.domElement.style.cursor = 'default';
                 this.renderer.domElement.onclick = null;
                 if (hits.length > 0) {
@@ -2115,6 +2131,9 @@
 
             removeAllMedia() {
                 for (const obj of this.mediaObjects) {
+                    obj._disposed = true;
+                }
+                for (const obj of this.mediaObjects) {
                     this.unloadMediaContent(obj);
                     if (obj.mesh) this.scene.remove(obj.mesh);
                 }
@@ -2145,8 +2164,7 @@
                     let farthest = null,
                         maxD = -1;
                     for (const o of this.mediaObjects) {
-                        if (o !== this.currentlyPlaying && o.distance > maxD) { maxD = o.distance;
-                            farthest = o; }
+                        if (o !== this.currentlyPlaying && o.distance > maxD) { maxD = o.distance; farthest = o; }
                     }
                     if (farthest) {
                         this.unloadMediaContent(farthest);
@@ -2221,6 +2239,23 @@
                     this.fps = Math.round((this.frameCount * 1000) / (now - this.lastFpsUpdate));
                     this.frameCount = 0;
                     this.lastFpsUpdate = now;
+                }
+            }
+
+            updateGifFrame(obj) {
+                const gif = obj.gifData;
+                if (!gif) return;
+                const now = performance.now();
+                const currentFrame = gif.frames[gif.currentFrame];
+                const frameDuration = Math.max(currentFrame.delay * 10, 20);
+                if (now - gif.lastUpdateTime >= frameDuration) {
+                    gif.currentFrame = (gif.currentFrame + 1) % gif.frameCount;
+                    const nextFrame = gif.frames[gif.currentFrame];
+                    const ctx = gif.ctx;
+                    ctx.clearRect(0, 0, gif.canvas.width, gif.canvas.height);
+                    ctx.drawImage(nextFrame.canvas, 0, 0);
+                    obj.texture.needsUpdate = true;
+                    gif.lastUpdateTime = now;
                 }
             }
         }
