@@ -1301,9 +1301,9 @@
 
             setupFirstPersonControls() {
                 this.moveState = { forward: false, backward: false, left: false, right: false, run: false };
-                this.moveSpeed = { walk: 0.1, run: 0.2 };
+                this.moveSpeed = { walk: 0.02, run: 0.1 };
                 this.velocity = new THREE.Vector3();
-                this.accel = 0.01;
+                this.accel = 0.04;
                 this.friction = 0.12;
                 this.mouse = new THREE.Vector2();
                 this.rotation = { x: 0, y: 0 };
@@ -1393,7 +1393,7 @@
                 } else {
                     this.velocity.lerp(new THREE.Vector3(), this.friction);
                 }
-                if (this.velocity.length() < 0.001) this.velocity.set(0, 0, 0);
+                if (this.velocity.length() < 0.0001) this.velocity.set(0, 0, 0);
                 this.camera.position.add(this.velocity);
                 this.camera.position.y = 1.7;
                 if (Date.now() - this.lastMoveTime > 3000 && this.crosshairVisible) {
