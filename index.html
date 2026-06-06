@@ -946,7 +946,11 @@
             init() {
                 this.scene = new THREE.Scene();
                 this.scene.background = new THREE.Color(0x0a0b14);
-                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.baseFov = 75;
+                this.maxHorizontalFov = 120;
+                const aspect = window.innerWidth / window.innerHeight;
+                const fov = this.calculateVerticalFov(this.baseFov, aspect, this.maxHorizontalFov);
+                this.camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 1000);
                 this.camera.position.y = 1.7;
                 this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
                 this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio));
@@ -1299,11 +1303,16 @@
                 this.groundObjects.push(this.groundReflection);
             }
 
+            calculateVerticalFov(baseFov, aspect, maxHorizontalFov) {
+                const maxVerticalFov = 2 * Math.atan(Math.tan(maxHorizontalFov * Math.PI / 180 / 2) / aspect) * 180 / Math.PI;
+                return Math.min(baseFov, maxVerticalFov);
+            }
+
             setupFirstPersonControls() {
                 this.moveState = { forward: false, backward: false, left: false, right: false, run: false };
                 this.moveSpeed = { walk: 0.02, run: 0.1 };
                 this.velocity = new THREE.Vector3();
-                this.accel = 0.04;
+                this.accel = 0.02;
                 this.friction = 0.12;
                 this.mouse = new THREE.Vector2();
                 this.rotation = { x: 0, y: 0 };
@@ -1403,7 +1412,9 @@
             }
 
             onWindowResize() {
-                this.camera.aspect = window.innerWidth / window.innerHeight;
+                const aspect = window.innerWidth / window.innerHeight;
+                this.camera.aspect = aspect;
+                this.camera.fov = this.calculateVerticalFov(this.baseFov, aspect, this.maxHorizontalFov);
                 this.camera.updateProjectionMatrix();
                 this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.maxPixelRatio));
                 this.renderer.setSize(window.innerWidth, window.innerHeight);
